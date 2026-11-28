@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { platformConfig, getFeaturedKos } from '../data/kosData';
-import { MessageCircle, Menu, X, Home, Bed, Sparkles, PhoneCall } from 'lucide-react';
+import type { KosItem } from '../data/kosData';
+import { platformConfig } from '../data/kosData';
+import { MessageCircle, Menu, X, Home, Bed, Sparkles } from 'lucide-react';
 import { InstagramIcon } from './InstagramIcon';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  activeKos: KosItem;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ activeKos }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const featuredKos = getFeaturedKos();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -19,8 +23,7 @@ export const Navbar: React.FC = () => {
   const navLinks = [
     { name: 'Beranda', href: '#beranda', icon: Home },
     { name: 'Tentang', href: '#tentang', icon: Sparkles },
-    { name: 'Kos ABS (Mitra)', href: '#kos-abs', icon: Bed },
-    { name: 'Tipe Kamar & Harga', href: '#tipe-kamar' },
+    { name: 'Pilihan Kos', href: '#tipe-kamar', icon: Bed },
     { name: 'Fasilitas', href: '#fasilitas' },
     { name: 'Booking WA', href: '#booking', isSpecial: true },
   ];
@@ -35,8 +38,6 @@ export const Navbar: React.FC = () => {
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
-          
-          {/* Logo Brand: Natural, transparent, free from any artificial box or border */}
           <a href="#beranda" className="flex items-center group py-0.5">
             <img
               src="/assets/kos-connect-logo-clean.png"
@@ -45,7 +46,6 @@ export const Navbar: React.FC = () => {
             />
           </a>
 
-          {/* Desktop Nav Links */}
           <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
               <a
@@ -62,7 +62,6 @@ export const Navbar: React.FC = () => {
             ))}
           </nav>
 
-          {/* Action Buttons: IG & WA */}
           <div className="hidden sm:flex items-center gap-2">
             <a
               href={platformConfig.instagram.url}
@@ -76,19 +75,18 @@ export const Navbar: React.FC = () => {
             </a>
 
             <a
-              href={`https://wa.me/${featuredKos.contactPerson.whatsappNumber}?text=${encodeURIComponent(
-                'Halo PIC Kos ABS & Tim Kos Connect, saya mahasiswa President University mau tanya kamar kos...'
+              href={`https://wa.me/${activeKos.contactPerson.whatsappNumber}?text=${encodeURIComponent(
+                `Halo PIC ${activeKos.name} & Tim Kos Connect, saya mahasiswa President University mau tanya kamar kos...`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#5E4339] hover:bg-[#423028] transition-colors shadow-xs"
             >
               <MessageCircle className="w-3.5 h-3.5 text-[#F6B84A]" />
-              <span>Kontak Kos ABS</span>
+              <span>Chat PIC Kos</span>
             </a>
           </div>
 
-          {/* Mobile Menu Button */}
           <div className="flex sm:hidden items-center gap-2">
             <a
               href={platformConfig.instagram.url}
@@ -107,11 +105,9 @@ export const Navbar: React.FC = () => {
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
-
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="sm:hidden bg-[#FFFDF9] border-b border-[#F0E2D2] px-4 pt-3 pb-6 shadow-xl animate-in slide-in-from-top">
           <div className="flex flex-col gap-2">
@@ -142,15 +138,15 @@ export const Navbar: React.FC = () => {
                 <span>Instagram: {platformConfig.instagram.handle}</span>
               </a>
               <a
-                href={`https://wa.me/${featuredKos.contactPerson.whatsappNumber}?text=${encodeURIComponent(
-                  'Halo PIC Kos ABS & Tim Kos Connect, saya mahasiswa President University mau tanya ketersediaan kamar...'
+                href={`https://wa.me/${activeKos.contactPerson.whatsappNumber}?text=${encodeURIComponent(
+                  `Halo PIC ${activeKos.name} & Tim Kos Connect, saya mahasiswa President University mau tanya ketersediaan kamar...`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-bold text-white bg-[#5E4339]"
               >
-                <PhoneCall className="w-4 h-4 text-[#F6B84A]" />
-                <span>Chat PIC Kos ABS ({featuredKos.contactPerson.displayPhone})</span>
+                <MessageCircle className="w-4 h-4 text-[#F6B84A]" />
+                <span>Chat WhatsApp PIC ({activeKos.name})</span>
               </a>
             </div>
           </div>

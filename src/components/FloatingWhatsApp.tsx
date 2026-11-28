@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { getFeaturedKos } from '../data/kosData';
+import type { KosItem } from '../data/kosData';
 import { MessageCircle, X } from 'lucide-react';
 
-export const FloatingWhatsApp: React.FC = () => {
-  const kos = getFeaturedKos();
+interface FloatingWhatsAppProps {
+  activeKos: KosItem;
+}
+
+export const FloatingWhatsApp: React.FC<FloatingWhatsAppProps> = ({ activeKos }) => {
   const [showTooltip, setShowTooltip] = useState(false);
 
-  // Show friendly tooltip after 3 seconds, then auto-hide after 7 seconds to not obstruct screen on mobile
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowTooltip(true);
@@ -22,16 +24,15 @@ export const FloatingWhatsApp: React.FC = () => {
     };
   }, []);
 
-  const waUrl = `https://wa.me/${kos.contactPerson.whatsappNumber}?text=${encodeURIComponent(
-    `Halo Pengelola ${kos.name} & Tim Kos Connect! Saya mahasiswa President University ingin menanyakan ketersediaan kamar...`
+  const waUrl = `https://wa.me/${activeKos.contactPerson.whatsappNumber}?text=${encodeURIComponent(
+    `Halo Pengelola ${activeKos.name} & Tim Kos Connect! Saya mahasiswa President University ingin menanyakan ketersediaan kamar...`
   )}`;
 
   return (
     <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-1.5 group select-none">
-      {/* Speech Bubble Tooltip (Subtle, non-obtrusive) */}
       {showTooltip && (
-        <div className="relative bg-white/95 backdrop-blur-md text-[#423028] px-3 py-1.5 rounded-xl shadow-md border border-[#EBDAC8] text-[11px] font-semibold max-w-[210px] animate-in fade-in slide-in-from-bottom-2 flex items-center justify-between gap-1.5">
-          <span>👋 Tanya / survei ke {kos.name}?</span>
+        <div className="relative bg-white/95 backdrop-blur-md text-[#423028] px-3 py-1.5 rounded-xl shadow-md border border-[#EBDAC8] text-[11px] font-semibold max-w-[220px] animate-in fade-in slide-in-from-bottom-2 flex items-center justify-between gap-1.5">
+          <span>👋 Tanya / survei ke {activeKos.name}?</span>
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -45,7 +46,6 @@ export const FloatingWhatsApp: React.FC = () => {
         </div>
       )}
 
-      {/* Main Floating Button */}
       <a
         href={waUrl}
         target="_blank"
@@ -58,7 +58,7 @@ export const FloatingWhatsApp: React.FC = () => {
           <span className="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full" />
         </div>
         <span className="text-xs font-bold pr-1 hidden sm:inline-block">
-          Chat PIC Kos ABS
+          Chat PIC {activeKos.name}
         </span>
       </a>
     </div>

@@ -8,12 +8,14 @@ import {
   ArrowDownCircle
 } from 'lucide-react';
 
-export const AboutSection: React.FC = () => {
+interface AboutSectionProps {
+  onSelectKosAndScroll: (kosId: string) => void;
+}
+
+export const AboutSection: React.FC<AboutSectionProps> = ({ onSelectKosAndScroll }) => {
   return (
     <section id="tentang" className="py-16 sm:py-24 bg-[#FAF3E8]/80 backdrop-blur-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCECEE] text-[#E0707D] text-xs font-bold mb-3 border border-[#F8C8CE]">
             <Sparkles className="w-3.5 h-3.5" />
@@ -27,10 +29,7 @@ export const AboutSection: React.FC = () => {
           </p>
         </div>
 
-        {/* 3 Value Pillars */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          
-          {/* Card 1: Problem Dormy */}
           <div className="p-6 sm:p-8 rounded-3xl bg-[#FAF4EB] border border-[#EBDAC8] relative hover:shadow-md transition-shadow">
             <div className="w-12 h-12 rounded-2xl bg-[#FEF4E0] text-[#D98A1E] flex items-center justify-center mb-5 shadow-xs">
               <GraduationCap className="w-6 h-6" />
@@ -43,7 +42,6 @@ export const AboutSection: React.FC = () => {
             </p>
           </div>
 
-          {/* Card 2: Kos Terverifikasi */}
           <div className="p-6 sm:p-8 rounded-3xl bg-[#FAF4EB] border border-[#EBDAC8] relative hover:shadow-md transition-shadow">
             <div className="w-12 h-12 rounded-2xl bg-[#EBF3ED] text-[#6B9577] flex items-center justify-center mb-5 shadow-xs">
               <Building className="w-6 h-6" />
@@ -52,11 +50,10 @@ export const AboutSection: React.FC = () => {
               2. Kemitraan Riil & Terverifikasi
             </h3>
             <p className="text-xs sm:text-sm text-[#7E6359] leading-relaxed">
-              Kami tidak asal mencantumkan kos. Setiap mitra seperti <span className="font-semibold text-[#5E4339]">Kos ABS</span> telah kami cek kelayakan kamar, keamanan CCTV, air bersih, serta kepastian pemilik yang ramah dan kooperatif.
+              Setiap mitra kami — mulai dari <span className="font-semibold text-[#5E4339]">Kos ABS</span> hingga <span className="font-semibold text-[#5E4339]">Kos Campur (Mitra #2)</span> — telah diverifikasi kelayakan kamar, air bersih, WiFi, serta kejelasan tarif sewanya.
             </p>
           </div>
 
-          {/* Card 3: Direct Booking WhatsApp */}
           <div className="p-6 sm:p-8 rounded-3xl bg-[#FAF4EB] border border-[#EBDAC8] relative hover:shadow-md transition-shadow">
             <div className="w-12 h-12 rounded-2xl bg-[#FCECEE] text-[#E0707D] flex items-center justify-center mb-5 shadow-xs">
               <HeartHandshake className="w-6 h-6" />
@@ -65,42 +62,48 @@ export const AboutSection: React.FC = () => {
               3. Tanpa Calo & No Biaya Admin
             </h3>
             <p className="text-xs sm:text-sm text-[#7E6359] leading-relaxed">
-              Mahasiswa langsung terhubung dengan pemilik / PIC kos via WhatsApp. Harga sewa 100% transparan tanpa mark-up perantara, bahkan ada diskon durasi sewa khusus mahasiswa PU!
+              Mahasiswa langsung terhubung dengan pengelola / PIC kos via WhatsApp. Harga sewa, deposit, dan ketentuan booking 100% transparan tanpa mark-up perantara.
             </p>
           </div>
-
         </div>
 
-        {/* Milestone Target & Status */}
-        <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#FAF4EB] via-[#FFFDF9] to-[#FAF4EB] border-2 border-[#EBDAC8] text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#FAF4EB] via-[#FFFDF9] to-[#FAF4EB] border-2 border-[#EBDAC8] text-center sm:text-left flex flex-col lg:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-white border border-[#EBDAC8] flex items-center justify-center text-[#E0707D] shrink-0 shadow-xs">
               <CheckCircle className="w-7 h-7" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                 <span className="text-base sm:text-lg font-bold text-[#5E4339]">
-                  Target Fase 1 (s.d. Desember 2026): Mitra Utama Kos ABS
+                  2 Pilihan Mitra Resmi: Kos ABS & Kos Campur (Mitra #2)
                 </span>
-                <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-[#EBF3ED] text-[#476A50] text-[11px] font-bold">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EBF3ED] text-[#476A50] text-[11px] font-bold">
                   Active
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[#7E6359] mt-0.5">
-                Kami memprioritaskan kualitas pelayanan dan ketersediaan kamar terbaik di Kos ABS sebelum membuka gelombang kemitraan kos baru di tahun 2027.
+                Mau kamar privat tanpa deposit di Kos ABS, atau Kos Campur berfasilitas Smart TV, Water Heater, dapur & mesin cuci? Pilih sesuai kebutuhanmu!
               </p>
             </div>
           </div>
 
-          <a
-            href="#tipe-kamar"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#5E4339] hover:bg-[#3F2B23] text-white text-xs sm:text-sm font-bold shrink-0 transition-colors shadow-xs"
-          >
-            <span>Eksplor Kamar Kos ABS</span>
-            <ArrowDownCircle className="w-4 h-4 text-[#F6B84A]" />
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+            <button
+              onClick={() => onSelectKosAndScroll('kos-abs')}
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#5E4339] hover:bg-[#3F2B23] text-white text-xs sm:text-sm font-bold transition-colors shadow-xs"
+            >
+              <span>Lihat Kos ABS</span>
+              <ArrowDownCircle className="w-4 h-4 text-[#F6B84A]" />
+            </button>
+            <button
+              onClick={() => onSelectKosAndScroll('kos-campur-mitra-2')}
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#E0707D] hover:bg-[#CF5D6B] text-white text-xs sm:text-sm font-bold transition-colors shadow-xs"
+            >
+              <span>Lihat Kos Campur</span>
+              <ArrowDownCircle className="w-4 h-4 text-white" />
+            </button>
+          </div>
         </div>
-
       </div>
     </section>
   );
