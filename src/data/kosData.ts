@@ -1,5 +1,5 @@
 // Data master Kos Connect
-// Mendukung multi-kos (Kos ABS & Kos Campur Mitra #2)
+// Mendukung multi-kos (Kos ABS, Kos Campur Mitra #2, Kos Roro Jonggrang, Kos Bang Jun)
 
 export interface PhotoDetail {
   url: string;
@@ -18,13 +18,16 @@ export interface RoomType {
   priceQuarterly?: number;
   priceSemester?: number;
   priceYearly?: number;
-  deposit: number;
+  deposit?: number;
+  depositLabel?: string;
   bookingFeePercent?: number;
   availableRooms?: number;
   availabilityLabel?: string;
+  includedPillText?: string;
   size: string;
   bathroomSize?: string;
   bedType: string;
+  specPills?: { label: string; value: string }[];
   ac: boolean;
   bathroomInside: boolean;
   images: string[];
@@ -44,14 +47,18 @@ export interface FacilityGroup {
 export interface KosItem {
   id: string;
   name: string;
+  shortCode: string;
   slug: string;
   verified: boolean;
   kosCategory: string;
+  shortBadge: string;
   partnerStatus: string;
   badgeText: string;
   pricePeriodLabel?: string;
   priceDisclaimer?: string;
   hasDurationDiscounts: boolean;
+  calculatorSummaryText?: string;
+  bookingSubtitleHint?: string;
   depositRefundNote?: string;
   bookingFeePolicy?: string;
   tagline: string;
@@ -130,12 +137,16 @@ export const kosPartners: KosItem[] = [
   {
     id: "kos-abs",
     name: "Kos ABS",
+    shortCode: "ABS",
     slug: "kos-abs-president-university",
     verified: true,
     kosCategory: "Hunian Pribadi • Tanpa Fasilitas Bersama",
+    shortBadge: "Tanpa Deposit",
     partnerStatus: "Official Partner #1",
     badgeText: "Mitra Resmi Terverifikasi Kos Connect",
     hasDurationDiscounts: true,
+    calculatorSummaryText: "Free WiFi & Air Bersih • Tanpa Uang Deposit • Listrik Token Mandiri",
+    bookingSubtitleHint: "⚡ Bisa jadwalkan survei lokasi langsung sebelum fix sewa.",
     tagline: "Kamar AC Nyaman & Kamar Mandi Dalam Pribadi Dekat Kampus President University",
     description: "Kos ABS adalah mitra resmi pertama Kos Connect yang telah diverifikasi kelayakan fasilitas, kebersihan, dan keamanannya untuk mahasiswa President University. Berlokasi strategis di kawasan tenang, hanya sekitar 1.3 km dari kampus PU, dilengkapi fasilitas kamar mandi dalam luas 1.2 x 3 m, AC dingin, dan kasur Royal Foam yang siap pakai langsung setelah move out dari dormy.",
     address: "Jl. Simprug Garden Raya, Jababeka II, Cikarang Utara, Kab. Bekasi (Dekat Kampus President University)",
@@ -177,7 +188,7 @@ export const kosPartners: KosItem[] = [
       {
         url: "/assets/rooms/kamar-mandi-dalam.jpg",
         title: "Fasilitas Kamar Mandi Dalam (Shower, Bidet & Kloset Duduk)",
-        category: "fasilitas"
+        category: "kamar"
       },
       {
         url: "/assets/rooms/kasur-dipan.jpg",
@@ -187,7 +198,7 @@ export const kosPartners: KosItem[] = [
       {
         url: "/assets/rooms/lemari-pakaian.jpg",
         title: "Lemari Pakaian 2 Pintu Luas & Laci Berpengunci",
-        category: "fasilitas"
+        category: "kamar"
       },
       {
         url: "/assets/rooms/meja-belajar.jpg",
@@ -207,11 +218,18 @@ export const kosPartners: KosItem[] = [
         priceSemester: 8500000,
         priceYearly: 16500000,
         deposit: 0,
+        depositLabel: "Tanpa Deposit (Rp 0)",
+        includedPillText: "Free WiFi & Air",
         availableRooms: 3,
         availabilityLabel: "Sisa 3 Kamar",
         size: "3 x 3 Meter",
         bathroomSize: "1.2 x 3 Meter",
         bedType: "Royal Foam + Dipan",
+        specPills: [
+          { label: "Ukuran Kamar", value: "3 x 3 Meter" },
+          { label: "K. Mandi Dalam", value: "1.2 x 3 Meter" },
+          { label: "Tipe Kasur", value: "Royal Foam + Dipan" }
+        ],
         ac: true,
         bathroomInside: true,
         images: [
@@ -362,14 +380,18 @@ export const kosPartners: KosItem[] = [
   {
     id: "kos-campur-mitra-2",
     name: "Kos Campur (Mitra #2)",
+    shortCode: "K2",
     slug: "kos-campur-president-university",
     verified: true,
     kosCategory: "Kos Campur • Smart TV & Water Heater",
+    shortBadge: "Kos Campur",
     partnerStatus: "Official Partner #2 • Kos Campur",
-    badgeText: "Mitra Resmi Baru • Kos Campur Full-Furnished",
+    badgeText: "Mitra Resmi • Kos Campur Full-Furnished",
     pricePeriodLabel: "Tarif Per April 2026",
     priceDisclaimer: "Harga sewa dapat berubah sewaktu-waktu. Belum termasuk listrik (token per kamar).",
     hasDurationDiscounts: false,
+    calculatorSummaryText: "Include Air, Water Heater, Smart TV, WiFi, Mesin Cuci & Free Cuci AC • Listrik Token",
+    bookingSubtitleHint: "⚡ Selama belum pembayaran booking 50%, kamar belum dapat di-keep.",
     depositRefundNote: "Deposit Rp 1.000.000 (dikembalikan setelah checkout).",
     bookingFeePolicy: "Biaya booking kamar 50% harga sewa kamar (otomatis dihitung sebagai bagian dari deposit saat check-in). Selama belum ada pembayaran booking, kamar tidak dapat di-keep.",
     tagline: "Kos Campur Modern dengan Smart TV, Water Heater, Mesin Cuci Umum, Dapur & Free Cuci AC Berkala",
@@ -451,10 +473,17 @@ export const kosPartners: KosItem[] = [
         badge: "Tipe Deluxe",
         priceMonthly: 1680000,
         deposit: 1000000,
+        depositLabel: "Deposit: Rp 1.000.000",
         bookingFeePercent: 50,
+        includedPillText: "Include WiFi, Air & TV",
         availabilityLabel: "Tanya Ketersediaan",
         size: "Kamar Luas + Lemari 2 Pintu",
         bedType: "Single Bed + Dipan Laci",
+        specPills: [
+          { label: "Tipe / Ruang", value: "Deluxe • Luas" },
+          { label: "Kamar Mandi", value: "Dalam + Water Heater" },
+          { label: "Hiburan & WiFi", value: "Smart TV + WiFi" }
+        ],
         ac: true,
         bathroomInside: true,
         images: [
@@ -512,10 +541,17 @@ export const kosPartners: KosItem[] = [
         badge: "Standard 1",
         priceMonthly: 1550000,
         deposit: 1000000,
+        depositLabel: "Deposit: Rp 1.000.000",
         bookingFeePercent: 50,
+        includedPillText: "Include WiFi, Air & TV",
         availabilityLabel: "Tanya Ketersediaan",
         size: "Standard 1 • Full-Furnished",
         bedType: "Single Bed + Dipan Laci",
+        specPills: [
+          { label: "Tipe / Ruang", value: "Standard 1" },
+          { label: "Kamar Mandi", value: "Dalam + Water Heater" },
+          { label: "Hiburan & WiFi", value: "Smart TV + WiFi" }
+        ],
         ac: true,
         bathroomInside: true,
         videoUrl: "/assets/rooms/kos-campur/standard1-tour.mp4",
@@ -567,10 +603,17 @@ export const kosPartners: KosItem[] = [
         badge: "Paling Hemat",
         priceMonthly: 1450000,
         deposit: 1000000,
+        depositLabel: "Deposit: Rp 1.000.000",
         bookingFeePercent: 50,
+        includedPillText: "Include WiFi, Air & TV",
         availabilityLabel: "Tanya Ketersediaan",
         size: "Standard 2 • Compact Cozy",
         bedType: "Single Bed + Dipan Kayu",
+        specPills: [
+          { label: "Tipe / Ruang", value: "Standard 2" },
+          { label: "Kamar Mandi", value: "Dalam + Water Heater" },
+          { label: "Hiburan & WiFi", value: "Smart TV + WiFi" }
+        ],
         ac: true,
         bathroomInside: true,
         images: [
@@ -702,6 +745,404 @@ export const kosPartners: KosItem[] = [
       {
         question: "Apakah harga sewa bisa berubah sewaktu-waktu?",
         answer: "Betul, daftar harga Deluxe Rp 1.680.000, Standard 1 Rp 1.550.000, dan Standard 2 Rp 1.450.000 berlaku per April 2026 dan dapat berubah sewaktu-waktu mengikuti kebijakan pengelola."
+      }
+    ]
+  },
+
+  {
+    id: "kos-roro-jonggrang",
+    name: "Kos Roro Jonggrang",
+    shortCode: "RJ",
+    slug: "kos-roro-jonggrang-president-university",
+    verified: true,
+    kosCategory: "Khusus Putri (Cewek) • Belakang PLN",
+    shortBadge: "Khusus Putri • Sisa 1 Kamar",
+    partnerStatus: "Official Partner #3 • Khusus Putri",
+    badgeText: "Mitra Resmi • Kos Khusus Putri Dekat Kampus PU",
+    hasDurationDiscounts: false,
+    calculatorSummaryText: "Free WiFi & Air Bersih • Dapur Kompor & Kulkas Bersama • Token Listrik Mandiri",
+    bookingSubtitleHint: "⚡ Hanya tersisa 1 kamar tersedia — langsung hubungi PIC untuk survei atau booking.",
+    tagline: "Kos Khusus Putri Belakang PLN — Hanya 7 Menit Jalan Kaki ke Kampus President University",
+    description: "Kos Roro Jonggrang adalah pilihan kos khusus mahasiswi (putri) yang sangat strategis tepat di area belakang PLN, hanya sekitar 7 menit berjalan kaki menuju kampus President University. Dilengkapi kamar AC, kamar mandi dalam kloset duduk, lemari susun besar, meja, kursi, free WiFi & air, serta dapur bersama dengan kulkas dan kompor.",
+    address: "Area Belakang PLN, Kawasan Kampus President University, Jababeka, Cikarang Utara",
+    area: "Belakang PLN (Sekitar Kampus PU)",
+    mapsUrl: "https://maps.google.com/?q=PLN+Jababeka+Cikarang",
+    distanceToCampus: {
+      distanceKm: "± 550 m",
+      walking: "Sekitar 7 Menit jalan kaki ke kampus",
+      motorbike: "2 - 3 Menit naik motor / ojek online",
+      car: "4 Menit",
+      nearestLandmarks: [
+        "Kantor PLN Cikarang / Jababeka",
+        "Kampus Utama President University (PU)",
+        "Area Kuliner & Minimarket Sekitar Kampus"
+      ]
+    },
+    contactPerson: {
+      picName: "Tim Kos Connect & Pengelola Kos Roro Jonggrang",
+      role: "Person in Charge (PIC) Kos Roro Jonggrang",
+      whatsappNumber: "6281288899900",
+      displayPhone: "+62 812-8889-9900",
+      operatingHours: "Setiap Hari (08.00 - 20.00 WIB)",
+      instagramAccount: "@kost.connect"
+    },
+    promoInfo: {
+      title: "Sisa 1 Kamar Kosong — Siap Survei & Huni!",
+      badge: "Khusus Putri • Belakang PLN",
+      discountText: "Hanya ±7 menit jalan kaki ke President University • Sudah termasuk Free WiFi & Air + Kulkas & Kompor Bersama",
+      expiryDate: "Available 1 Kamar"
+    },
+    gallery: [
+      {
+        url: "/assets/rooms/roro-jonggrang/foto-1.jpg",
+        title: "Kamar Tidur, Lemari Susun & Meja Rak Kayu",
+        category: "kamar"
+      },
+      {
+        url: "/assets/rooms/roro-jonggrang/foto-3.jpg",
+        title: "Area Cermin Dinding & Akses Kamar Mandi Dalam",
+        category: "kamar"
+      },
+      {
+        url: "/assets/rooms/roro-jonggrang/foto-2.jpg",
+        title: "Kamar Mandi Dalam Pribadi (Kloset Duduk & Bidet)",
+        category: "kamar"
+      }
+    ],
+    roomTypes: [
+      {
+        id: "roro-jonggrang-putri",
+        name: "Kamar Putri AC + Kamar Mandi Dalam",
+        shortName: "Kamar Putri",
+        tagline: "Khusus mahasiswi • Kamar AC rapi berlantai marmer, lemari susun 4 tingkat, meja & kursi, KM dalam + dapur bersama",
+        badge: "Khusus Putri",
+        priceMonthly: 1300000,
+        depositLabel: "Info Deposit via WA",
+        includedPillText: "Free WiFi & Air",
+        availableRooms: 1,
+        availabilityLabel: "Available 1 Kamar",
+        size: "Full-Furnished • Khusus Putri",
+        bedType: "Kasur Nyaman + Lemari Susun",
+        specPills: [
+          { label: "Penghuni", value: "Khusus Putri (Cewek)" },
+          { label: "Jarak ke PU", value: "±7 Menit Jalan Kaki" },
+          { label: "Ketersediaan", value: "Available 1 Kamar" }
+        ],
+        ac: true,
+        bathroomInside: true,
+        images: [
+          "/assets/rooms/roro-jonggrang/foto-1.jpg",
+          "/assets/rooms/roro-jonggrang/foto-3.jpg",
+          "/assets/rooms/roro-jonggrang/foto-2.jpg"
+        ],
+        photoDetails: [
+          {
+            url: "/assets/rooms/roro-jonggrang/foto-1.jpg",
+            title: "Kamar Tidur & Lemari Pakaian 4 Susun",
+            desc: "Lantai keramik motif marmer putih bersih, kasur nyaman, lemari 4 susun luas, meja kayu, serta remote AC",
+            thumbLabel: "Kamar"
+          },
+          {
+            url: "/assets/rooms/roro-jonggrang/foto-3.jpg",
+            title: "Sudut Cermin Dinding & Pintu Kamar Mandi",
+            desc: "Dilengkapi cermin panjang, meja/rak kayu tambahan, serta akses langsung ke kamar mandi dalam pribadi",
+            thumbLabel: "Cermin"
+          },
+          {
+            url: "/assets/rooms/roro-jonggrang/foto-2.jpg",
+            title: "Kamar Mandi Dalam Pribadi (Kloset Duduk)",
+            desc: "Kamar mandi dalam bersih berkeramik lengkap dengan kloset duduk, jet washer/bidet, rak gantung, ember & gayung",
+            thumbLabel: "K. Mandi"
+          }
+        ],
+        keyFeatures: [
+          "Khusus Mahasiswi / Putri (Lingkungan Aman & Nyaman)",
+          "Lokasi Strategis Belakang PLN (±7 Menit Jalan Kaki ke PU)",
+          "Saat Ini Tersedia 1 Kamar Kosong Siap Masuk",
+          "AC Dingin + Stopkontak Terjangkau",
+          "Kamar Mandi Dalam Pribadi (Kloset Duduk + Jet Washer)",
+          "Kasur, Lemari Pakaian Susun, Meja & Kursi",
+          "Free WiFi & Free Air Bersih",
+          "Token Listrik Isi Masing-Masing Per Kamar",
+          "Fasilitas Bersama: Kulkas & Kompor Dapur"
+        ],
+        roomFacilities: [
+          "Kasur Empuk + Seprai",
+          "Lemari Pakaian Besar 4 Susun + Cermin Dinding",
+          "Meja Belajar/Kerja & Kursi",
+          "Pendingin Ruangan (AC Split)",
+          "Kamar Mandi Dalam Pribadi (Kloset Duduk, Jet Washer, Ember & Gayung)",
+          "Free WiFi & Free Biaya Air Bersih",
+          "Token Listrik Isi Masing-Masing Per Kamar",
+          "Akses Fasilitas Bersama: Kulkas & Kompor Memasak"
+        ]
+      }
+    ],
+    facilities: [
+      {
+        category: "Fasilitas Kamar Pribadi (Khusus Putri)",
+        icon: "Bed",
+        items: [
+          { name: "Full-Furnished Kamar Putri", desc: "Sudah tersedia kasur, lemari susun 4 tingkat, meja, kursi, dan cermin dinding.", icon: "Sparkles" },
+          { name: "Kamar Mandi Dalam & AC", desc: "AC sejuk di kamar serta kamar mandi dalam pribadi dengan kloset duduk & jet washer.", icon: "Bath" },
+          { name: "Free WiFi & Air Bersih", desc: "Biaya WiFi dan pemakaian air sudah termasuk ke dalam harga sewa Rp 1.300.000/bulan.", icon: "Wifi" },
+          { name: "Token Listrik Masing-Masing", desc: "Setiap kamar memakai meteran token mandiri sehingga bisa diisi sesuai pemakaian pribadi.", icon: "Zap" }
+        ]
+      },
+      {
+        category: "Fasilitas Bersama & Keunggulan Lokasi",
+        icon: "ShieldCheck",
+        items: [
+          { name: "Kulkas Bersama", desc: "Tersedia kulkas bersama untuk menyimpan bahan makanan, minuman, atau bekal kuliah.", icon: "Refrigerator" },
+          { name: "Kompor Dapur Bersama", desc: "Tersedia kompor bersama agar mahasiswi bisa masak praktis dan lebih hemat.", icon: "Utensils" },
+          { name: "7 Menit Jalan Kaki ke Kampus PU", desc: "Berlokasi di belakang PLN, sangat dekat dan nyaman ditempuh jalan kaki ke kampus.", icon: "Navigation" },
+          { name: "Lingkungan Khusus Putri", desc: "Lebih privat, tenang, dan terasa aman khusus bagi penghuni perempuan.", icon: "ShieldCheck" }
+        ]
+      }
+    ],
+    importantNote: {
+      title: "Ringkasan Info Kos Roro Jonggrang (Khusus Putri)",
+      description: "Berlokasi di belakang PLN dengan akses jalan kaki sekitar 7 menit ke Kampus President University. Saat ini tersisa 1 kamar tersedia dengan harga Rp 1.300.000/bulan (Free WiFi & Air, token listrik masing-masing, serta akses kulkas & kompor bersama)."
+    },
+    rules: [
+      {
+        title: "Khusus Penghuni Putri (Cewek)",
+        desc: "Seluruh kamar di Kos Roro Jonggrang dikhususkan bagi mahasiswi / penghuni perempuan.",
+        icon: "Users"
+      },
+      {
+        title: "Token Listrik Isi Masing-Masing",
+        desc: "Pengeluaran listrik dikontrol mandiri tiap kamar melalui token listrik pribadi.",
+        icon: "Zap"
+      },
+      {
+        title: "Kebersihan Dapur & Kulkas Bersama",
+        desc: "Jaga kebersihan area kompor dan kulkas bersama setelah selesai memasak.",
+        icon: "Trash2"
+      },
+      {
+        title: "Kenyamanan & Ketertiban Kos",
+        desc: "Saling menghormati jam istirahat sesama mahasiswi agar suasana tetap kondusif.",
+        icon: "ShieldAlert"
+      }
+    ],
+    faqs: [
+      {
+        question: "Apakah Kos Roro Jonggrang khusus cewek saja?",
+        answer: "Betul, Kos Roro Jonggrang khusus putri (cewek), sehingga sangat aman dan nyaman untuk mahasiswi President University."
+      },
+      {
+        question: "Berapa jarak jalan kaki ke kampus President University?",
+        answer: "Lokasi kos berada di area belakang PLN dan bisa ditempuh sekitar 7 menit berjalan kaki ke kampus President University."
+      },
+      {
+        question: "Apakah sudah termasuk WiFi, air, dan listrik?",
+        answer: "Harga Rp 1.300.000/bulan sudah include Free WiFi dan air bersih, serta akses kulkas & kompor bersama. Untuk listrik menggunakan sistem token isi masing-masing per kamar."
+      },
+      {
+        question: "Apakah masih ada kamar kosong?",
+        answer: "Menurut info terbaru, saat ini tersedia 1 kamar kosong. Silakan langsung hubungi PIC via WhatsApp di formulir bawah agar bisa segera survei atau amankan kamar."
+      }
+    ]
+  },
+
+  {
+    id: "kos-bang-jun",
+    name: "Kos Bang Jun",
+    shortCode: "BJ",
+    slug: "kos-bang-jun-president-university",
+    verified: true,
+    kosCategory: "Bebas (Cowo/Cewe) • Boleh Berdua",
+    shortBadge: "1.2jt • Boleh Berdua",
+    partnerStatus: "Official Partner #4 • Kontrakan Petak Luas",
+    badgeText: "Mitra Resmi • Ruangan Luas & Boleh Berdua",
+    hasDurationDiscounts: false,
+    calculatorSummaryText: "Free WiFi • Ruangan Luas Model Kontrakan Petak • Boleh Berdua",
+    bookingSubtitleHint: "⚡ Bisa disewa sendiri maupun berdua (cowo/cewe bebas). Chat PIC untuk cek unit kosong.",
+    tagline: "Kos Luas Model Kontrakan Petak Dekat Kampus — Cowo/Cewe Bebas & Boleh Berdua (Rp 1,2 Jt/Bln)",
+    description: "Kos Bang Jun menawarkan ruangan yang cukup luas bergaya kontrakan petak bersekat — sangat leluasa baik untuk ditinggali sendiri maupun berdua. Dengan harga ramah mahasiswa Rp 1.200.000/bulan, setiap unit sudah dilengkapi kasur, lemari 2 pintu bercermin, AC, meja, kursi, kamar mandi dalam, dan Free WiFi.",
+    address: "Kawasan Sekitar Kampus President University, Jababeka, Cikarang Utara",
+    area: "Sekitar Kampus PU / Cikarang Utara",
+    mapsUrl: "https://maps.google.com/?q=President+University+Cikarang",
+    distanceToCampus: {
+      distanceKm: "Area Kampus PU",
+      walking: "Akses mudah sekitar kampus",
+      motorbike: "± 5 Menit ke Kampus PU",
+      car: "± 6 - 7 Menit ke Kampus PU",
+      nearestLandmarks: [
+        "Kampus Utama President University (PU)",
+        "Area Kuliner & Kebutuhan Mahasiswa Cikarang"
+      ]
+    },
+    contactPerson: {
+      picName: "Tim Kos Connect & Pengelola Kos Bang Jun",
+      role: "Person in Charge (PIC) Kos Bang Jun",
+      whatsappNumber: "6281288899900",
+      displayPhone: "+62 812-8889-9900",
+      operatingHours: "Setiap Hari (08.00 - 20.00 WIB)",
+      instagramAccount: "@kost.connect"
+    },
+    promoInfo: {
+      title: "Hemat & Lega Model Kontrakan Petak (Rp 1,2 Jt/Bln)",
+      badge: "Boleh Berdua • Free WiFi",
+      discountText: "Cowo atau cewe bebas & boleh ditempati berdua! Ruangan cukup luas dengan AC, kamar mandi dalam & Free WiFi",
+      expiryDate: "Tarif Rp 1.200.000 / Bulan"
+    },
+    gallery: [
+      {
+        url: "/assets/rooms/bang-jun/foto-4.jpg",
+        title: "Area Tidur, Kasur & Lemari Bercermin",
+        category: "kamar"
+      },
+      {
+        url: "/assets/rooms/bang-jun/foto-2.jpg",
+        title: "Ruangan Luas Model Kontrakan Petak & AC",
+        category: "kamar"
+      },
+      {
+        url: "/assets/rooms/bang-jun/foto-3.jpg",
+        title: "Area Depan dengan Meja & Kursi Kayu",
+        category: "kamar"
+      },
+      {
+        url: "/assets/rooms/bang-jun/foto-1.jpg",
+        title: "Kamar Mandi Dalam Pribadi",
+        category: "kamar"
+      }
+    ],
+    roomTypes: [
+      {
+        id: "bang-jun-petak",
+        name: "Unit Kontrakan Petak Luas (AC & KM Dalam)",
+        shortName: "Kontrakan Petak",
+        tagline: "Ruangan cukup luas seperti kontrakan petak, cocok untuk cowo/cewe bebas & boleh berdua dengan fasilitas lengkap",
+        badge: "Boleh Berdua",
+        priceMonthly: 1200000,
+        depositLabel: "Info Deposit & Listrik via WA",
+        includedPillText: "Free WiFi • Boleh Berdua",
+        availabilityLabel: "Tanya Ketersediaan",
+        size: "Ruangan Luas (Model Petak)",
+        bedType: "Kasur Nyaman • Boleh Berdua",
+        specPills: [
+          { label: "Konsep Ruang", value: "Luas (Kontrakan Petak)" },
+          { label: "Kapasitas", value: "Boleh Berdua (Bebas)" },
+          { label: "Koneksi & AC", value: "AC + Free WiFi" }
+        ],
+        ac: true,
+        bathroomInside: true,
+        images: [
+          "/assets/rooms/bang-jun/foto-4.jpg",
+          "/assets/rooms/bang-jun/foto-2.jpg",
+          "/assets/rooms/bang-jun/foto-3.jpg",
+          "/assets/rooms/bang-jun/foto-1.jpg"
+        ],
+        photoDetails: [
+          {
+            url: "/assets/rooms/bang-jun/foto-4.jpg",
+            title: "Area Tidur & Lemari Pakaian Bercermin",
+            desc: "Kasur nyaman dan lemari 2 pintu bermotif marmer lengkap dengan cermin di bagian pintu",
+            thumbLabel: "Kamar"
+          },
+          {
+            url: "/assets/rooms/bang-jun/foto-2.jpg",
+            title: "Ruangan Bersekat Luas Model Kontrakan Petak",
+            desc: "Ruang tengah lega bersekat seperti kontrakan petak dilengkapi AC dingin & akses pintu langsung ke luar",
+            thumbLabel: "Ruang Luas"
+          },
+          {
+            url: "/assets/rooms/bang-jun/foto-3.jpg",
+            title: "Area Meja Belajar, Kursi & Meja Tamu Kayu",
+            desc: "Area depan luas dilengkapi meja kerja kayu, kursi kayu, serta meja tambahan untuk belajar/santai",
+            thumbLabel: "Meja & Kursi"
+          },
+          {
+            url: "/assets/rooms/bang-jun/foto-1.jpg",
+            title: "Kamar Mandi Dalam Pribadi",
+            desc: "Kamar mandi pribadi di dalam unit dengan hand shower dan kloset jongkok bersih",
+            thumbLabel: "K. Mandi"
+          }
+        ],
+        keyFeatures: [
+          "Harga Paling Ekonomis: Rp 1.200.000 / Bulan",
+          "Cowo atau Cewe Bebas & Boleh Ditempati Berdua",
+          "Tempat Cukup Luas Seperti Kontrakan Petak (Bersekat)",
+          "AC Dingin + Remote Terpasang",
+          "Free WiFi Tanpa Biaya Tambahan",
+          "Kamar Mandi Dalam Pribadi (Hand Shower & Kloset Jongkok)",
+          "Sudah Tersedia Kasur, Lemari Bercermin, Meja & Kursi"
+        ],
+        roomFacilities: [
+          "Ruangan Cukup Luas Model Kontrakan Petak (Area Depan + Area Tidur)",
+          "Boleh Untuk Cowo maupun Cewe & Diizinkan Tinggal Berdua",
+          "Pendingin Ruangan (AC Split)",
+          "Free Akses WiFi",
+          "Kasur Empuk Siap Pakai",
+          "Lemari Pakaian 2 Pintu Lengkap dengan Cermin",
+          "Meja Belajar/Kerja Kayu, Kursi & Meja Tambahan",
+          "Kamar Mandi Dalam Pribadi (Hand Shower & Kloset Jongkok)"
+        ]
+      }
+    ],
+    facilities: [
+      {
+        category: "Fasilitas Unit Kontrakan Petak",
+        icon: "Bed",
+        items: [
+          { name: "Ruangan Luas Model Kontrakan Petak", desc: "Tata ruang lega bersekat antara area depan/belajar dengan area istirahat tidur.", icon: "Sparkles" },
+          { name: "AC, Kasur & Lemari Bercermin", desc: "Unit siap huni lengkap dengan AC dingin, kasur, lemari pakaian 2 pintu, meja & kursi.", icon: "Wind" },
+          { name: "Kamar Mandi Dalam Pribadi", desc: "Setiap unit petak memiliki kamar mandi sendiri lengkap dengan hand shower.", icon: "Bath" },
+          { name: "Free WiFi Termasuk Sewa", desc: "Sudah termasuk fasilitas WiFi untuk menunjang perkuliahan & aktivitas harian.", icon: "Wifi" }
+        ]
+      },
+      {
+        category: "Fleksibilitas & Kebijakan Hunian",
+        icon: "ShieldCheck",
+        items: [
+          { name: "Boleh Berdua (Sharing / Teman)", desc: "Unit dapat ditempati berdua sehingga biaya sewa Rp 1.200.000/bulan terasa jauh lebih hemat.", icon: "Users" },
+          { name: "Cowo / Cewe Bebas", desc: "Terbuka untuk penghuni putra maupun putri (fleksibel).", icon: "CheckCircle2" },
+          { name: "Harga Terjangkau Rp 1,2 Jt/Bln", desc: "Salah satu opsi hunian ber-AC dan ber-WiFi paling ekonomis di sekitar kampus PU.", icon: "BadgePercent" },
+          { name: "Akses Pintu Langsung", desc: "Model kontrakan petak memberikan akses keluar-masuk yang praktis ke area depan.", icon: "KeyRound" }
+        ]
+      }
+    ],
+    importantNote: {
+      title: "Ringkasan Info Kos Bang Jun",
+      description: "Kos Bang Jun cocok bagi mahasiswa yang membutuhkan ruang lebih lega seperti kontrakan petak dengan biaya terjangkau (Rp 1.200.000/bulan). Fleksibel untuk cowo/cewe dan diperbolehkan untuk berdua, lengkap dengan kasur, lemari, AC, meja, kursi, kamar mandi dalam, dan Free WiFi."
+    },
+    rules: [
+      {
+        title: "Cowo / Cewe Bebas & Boleh Berdua",
+        desc: "Diperbolehkan untuk penghuni putra atau putri dan boleh diisi berdua dalam satu unit.",
+        icon: "Users"
+      },
+      {
+        title: "Jaga Kebersihan Unit Petak & Area Depan",
+        desc: "Penghuni menjaga kebersihan ruang dalam, kamar mandi pribadi, dan teras depan unit.",
+        icon: "Trash2"
+      },
+      {
+        title: "Ketenangan Lingkungan",
+        desc: "Tetap saling menjaga ketertiban dan ketenangan antar tetangga petak terutama di malam hari.",
+        icon: "VolumeX"
+      },
+      {
+        title: "Keamanan Bersama",
+        desc: "Kunci pintu unit dengan baik saat bepergian dan patuhi norma lingkungan setempat.",
+        icon: "ShieldAlert"
+      }
+    ],
+    faqs: [
+      {
+        question: "Apakah Kos Bang Jun benar-benar boleh berdua dan cowo/cewe bebas?",
+        answer: "Ya! Kos Bang Jun fleksibel untuk cowo atau cewe bebas serta boleh ditempati berdua, dan ruangannya memang cukup luas seperti kontrakan petak."
+      },
+      {
+        question: "Apa saja fasilitas yang sudah ada di dalam unitnya?",
+        answer: "Sudah lengkap dengan kasur, lemari 2 pintu bercermin, AC, meja, kursi, kamar mandi dalam, dan Free WiFi dengan harga Rp 1.200.000/bulan."
+      },
+      {
+        question: "Bagaimana sistem pembayaran listrik, air, atau detail alamat pastinya?",
+        answer: "Untuk detail biaya listrik/air serta share-location persis Kos Bang Jun dan jadwal survei langsung, silakan hubungi PIC melalui formulir WhatsApp di bagian bawah halaman."
       }
     ]
   }

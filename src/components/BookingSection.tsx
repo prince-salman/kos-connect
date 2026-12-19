@@ -42,7 +42,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [notes, setNotes] = useState('');
   const [isCopied, setIsCopied] = useState(false);
 
-  // Keep selected room in sync with activeKos / selectedRoom prop
   useEffect(() => {
     if (selectedRoom && activeKos.roomTypes.some((r) => r.name === selectedRoom.name)) {
       setRoomChoice(selectedRoom.name);
@@ -63,7 +62,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         : 'Tanya Ketersediaan Kamar';
 
     const bookingFeeLine =
-      chosenRoomObj.bookingFeePercent && chosenRoomObj.deposit > 0
+      chosenRoomObj.bookingFeePercent && chosenRoomObj.deposit && chosenRoomObj.deposit > 0
         ? `\n• Info Deposit & Booking Fee: Deposit Rp ${chosenRoomObj.deposit.toLocaleString(
             'id-ID'
           )} (Booking Fee 50%: Rp ${Math.round(
@@ -148,35 +147,36 @@ Saya mendapatkan info ini via platform Kos Connect. Mohon info ketersediaan kama
             </div>
 
             <form onSubmit={handleSendWhatsApp} className="space-y-4">
-              {/* Pilihan Mitra Kos */}
+              {/* Pilihan Mitra Kos (2x2 Grid for 4 partners) */}
               <div>
                 <label className="block text-xs font-bold text-[#423028] mb-1.5 uppercase tracking-wider">
                   Pilih Mitra Kos:
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {allKos.map((kosItem) => (
-                    <button
-                      type="button"
-                      key={kosItem.id}
-                      onClick={() => onSelectKos(kosItem.id)}
-                      className={`p-2.5 rounded-xl text-left border transition-all ${
-                        activeKos.id === kosItem.id
-                          ? 'border-[#5E4339] bg-[#5E4339] text-white shadow-xs'
-                          : 'border-[#EBDAC8] bg-[#FFFDF9] text-[#423028] hover:border-[#D8BEA8]'
-                      }`}
-                    >
-                      <div className="text-xs font-bold">{kosItem.name}</div>
-                      <div
-                        className={`text-[10px] mt-0.5 ${
-                          activeKos.id === kosItem.id ? 'text-white/80' : 'text-[#755C51]'
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {allKos.map((kosItem) => {
+                    const lowest = Math.min(...kosItem.roomTypes.map((r) => r.priceMonthly));
+                    return (
+                      <button
+                        type="button"
+                        key={kosItem.id}
+                        onClick={() => onSelectKos(kosItem.id)}
+                        className={`p-2.5 rounded-xl text-left border transition-all ${
+                          activeKos.id === kosItem.id
+                            ? 'border-[#5E4339] bg-[#5E4339] text-white shadow-xs'
+                            : 'border-[#EBDAC8] bg-[#FFFDF9] text-[#423028] hover:border-[#D8BEA8]'
                         }`}
                       >
-                        {kosItem.roomTypes.length === 1
-                          ? '1 Tipe • Tanpa Deposit'
-                          : `${kosItem.roomTypes.length} Tipe • Kos Campur`}
-                      </div>
-                    </button>
-                  ))}
+                        <div className="text-xs font-bold">{kosItem.name}</div>
+                        <div
+                          className={`text-[10px] mt-0.5 ${
+                            activeKos.id === kosItem.id ? 'text-white/80' : 'text-[#755C51]'
+                          }`}
+                        >
+                          Mulai Rp {lowest.toLocaleString('id-ID')}/bln • {kosItem.shortBadge}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -359,7 +359,7 @@ Saya mendapatkan info ini via platform Kos Connect. Mohon info ketersediaan kama
               <div className="space-y-2 mb-4 text-xs text-[#423028]">
                 <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#FAF3E8]">
                   <span className="text-[#755C51]">PIC Kos:</span>
-                  <span className="font-bold">{activeKos.contactPerson.picName}</span>
+                  <span className="font-bold text-right">{activeKos.contactPerson.picName}</span>
                 </div>
 
                 <div className="flex items-center justify-between p-2.5 rounded-lg bg-[#FAF3E8]">

@@ -18,11 +18,15 @@ export const FutureExpansionSection: React.FC = () => {
             </h3>
 
             <p className="mt-3 text-xs sm:text-base text-[#7E6359] leading-relaxed">
-              Saat ini kami telah menghubungkan mahasiswa President University dengan <span className="font-bold text-[#5E4339]">Kos ABS</span> dan <span className="font-bold text-[#5E4339]">Kos Campur (Mitra #2)</span>, dan terus membuka pintu untuk mitra kos terverifikasi berikutnya.
+              Saat ini kami telah menghubungkan mahasiswa President University dengan{' '}
+              <span className="font-bold text-[#5E4339]">Kos ABS</span>,{' '}
+              <span className="font-bold text-[#5E4339]">Kos Campur (Mitra #2)</span>,{' '}
+              <span className="font-bold text-[#5E4339]">Kos Roro Jonggrang</span>, dan{' '}
+              <span className="font-bold text-[#5E4339]">Kos Bang Jun</span>, serta terus membuka pintu bagi mitra kos terverifikasi lainnya.
             </p>
 
             <p className="mt-2 text-xs sm:text-sm text-[#7E6359] leading-relaxed">
-              Bagi pemilik kos lain di area Simprug, Jababeka, atau sekitar kampus PU yang ingin membuka kuota kamar untuk gelombang move-out berikutnya, Anda dapat mendaftarkan kos Anda untuk diverifikasi oleh tim Kos Connect.
+              Bagi pemilik kos lain di area Simprug, belakang PLN, Jababeka, atau sekitar kampus PU yang ingin membuka kuota kamar untuk gelombang move-out berikutnya, Anda dapat mendaftarkan kos Anda ke tim Kos Connect.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-6 mb-8">

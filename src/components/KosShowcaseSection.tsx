@@ -41,16 +41,13 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
   const [activePhotoIdx, setActivePhotoIdx] = useState<number>(0);
   const [showVideoInViewer, setShowVideoInViewer] = useState<boolean>(false);
 
-  // Lightbox for either room images or facility gallery
   const [lightboxMedia, setLightboxMedia] = useState<{
     images: { url: string; title: string; desc?: string }[];
     index: number;
   } | null>(null);
 
-  // State Kalkulator Sewa
   const [calcDuration, setCalcDuration] = useState<'1' | '3' | '6' | '12'>('1');
 
-  // Reset room & photo selection when switching kos
   useEffect(() => {
     setActiveRoomIdx(0);
     setActivePhotoIdx(0);
@@ -60,7 +57,6 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
 
   const activeRoom = activeKos.roomTypes[activeRoomIdx] || activeKos.roomTypes[0];
 
-  // Reset photo index when switching room type
   const handleSelectRoomTab = (idx: number) => {
     setActiveRoomIdx(idx);
     setActivePhotoIdx(0);
@@ -87,7 +83,6 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
     setActivePhotoIdx((prev) => (prev - 1 + photoItems.length) % photoItems.length);
   };
 
-  // Hitung harga kalkulator secara akurat per jenis kos
   const calculateTotal = () => {
     const months = Number(calcDuration);
     const bookingFee = activeRoom.bookingFeePercent
@@ -156,12 +151,17 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
     }).format(num);
   };
 
-  // Shared facilities photos (for kos with dedicated shared/environment photos different from room images)
+  // Show shared facility gallery only if kos has dedicated facility/environment gallery photos separate from room photos
   const sharedFacilityGallery = activeKos.gallery.filter(
     (g) => g.category === 'fasilitas' || g.category === 'lingkungan'
   );
-  const showSharedGallery =
-    activeKos.id !== 'kos-abs' && sharedFacilityGallery.length > 0;
+  const showSharedGallery = sharedFacilityGallery.length > 0;
+
+  const specPills = activeRoom.specPills || [
+    { label: 'Tipe / Ruang', value: activeRoom.size },
+    { label: 'Kamar Mandi', value: activeRoom.bathroomSize || 'Dalam Pribadi' },
+    { label: 'Tempat Tidur', value: activeRoom.bedType }
+  ];
 
   return (
     <section id="tipe-kamar" className="py-14 sm:py-20 bg-transparent relative scroll-mt-20">
@@ -183,7 +183,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EBDAC8] text-xs font-semibold text-[#5E4339] shadow-xs">
               <Navigation className="w-3 h-3 text-[#E0707D]" />
-              {activeKos.distanceToCampus.distanceKm} ke Kampus PU
+              {activeKos.distanceToCampus.walking}
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EBDAC8] text-xs font-semibold text-[#5E4339] shadow-xs">
               <Clock className="w-3 h-3 text-[#F6B84A]" />
@@ -196,7 +196,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
           </div>
         </div>
 
-        {/* MULTI-KOS SWITCHER */}
+        {/* MULTI-KOS SWITCHER (2x2 balanced grid on md+) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mb-8">
           {allKos.map((kosItem, index) => {
             const isSelected = kosItem.id === activeKos.id;
@@ -206,6 +206,12 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
               lowestPrice === highestPrice
                 ? `${formatRupiah(lowestPrice)}/bln`
                 : `${formatRupiah(lowestPrice)} – ${formatRupiah(highestPrice)}/bln`;
+
+            const firstRoom = kosItem.roomTypes[0];
+            const summaryMeta =
+              kosItem.roomTypes.length > 1
+                ? `${kosItem.roomTypes.length} Tipe Kamar • ${firstRoom.depositLabel || 'Cek Info'}`
+                : `${firstRoom.availabilityLabel || '1 Tipe'} • ${kosItem.shortBadge}`;
 
             return (
               <button
@@ -224,7 +230,11 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                         className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
                           index === 0
                             ? 'bg-[#EAF2EC] text-[#3D6B49]'
-                            : 'bg-[#FEF4E0] text-[#8B5A12]'
+                            : index === 1
+                            ? 'bg-[#FEF4E0] text-[#8B5A12]'
+                            : index === 2
+                            ? 'bg-[#FCECEE] text-[#E0707D]'
+                            : 'bg-[#FAF3E8] text-[#5E4339] border border-[#EBDAC8]'
                         }`}
                       >
                         {kosItem.partnerStatus}
@@ -257,11 +267,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
 
                 <div className="mt-3 pt-3 border-t border-[#F1E4D6] flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-extrabold text-[#423028]">{priceRangeText}</span>
-                  <span className="text-[11px] font-semibold text-[#5E4339]">
-                    {kosItem.roomTypes.length === 1
-                      ? '1 Tipe Kamar • Tanpa Deposit'
-                      : `${kosItem.roomTypes.length} Tipe Kamar • Deposit Rp 1 jt`}
-                  </span>
+                  <span className="text-[11px] font-semibold text-[#5E4339]">{summaryMeta}</span>
                 </div>
               </button>
             );
@@ -299,7 +305,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
           </div>
         )}
 
-        {/* ROOM TYPE SELECTOR TABS (appears for multi-room kos like Deluxe, Standard 1, Standard 2) */}
+        {/* ROOM TYPE SELECTOR TABS */}
         {activeKos.roomTypes.length > 1 && (
           <div className="mb-6">
             <div className="flex items-center justify-between mb-2.5">
@@ -368,7 +374,6 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch">
             {/* Left Column: Natural Uncropped Photo / Video Viewer */}
             <div className="lg:col-span-7 p-4 sm:p-6 bg-[#FAF4EB]/60 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#EBDAC8]">
-              {/* Main Display Area */}
               <div className="relative rounded-2xl overflow-hidden bg-[#2D231E]/5 border border-[#EBDAC8] flex items-center justify-center h-[340px] sm:h-[440px] md:h-[480px]">
                 {showVideoInViewer && activeRoom.videoUrl ? (
                   <video
@@ -401,7 +406,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                   </span>
                 </div>
 
-                {/* Top Right Actions (Zoom + Optional Video Toggle) */}
+                {/* Top Right Actions */}
                 <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
                   {activeRoom.videoUrl && (
                     <button
@@ -442,7 +447,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                   )}
                 </div>
 
-                {/* Navigation Arrows (for photos) */}
+                {/* Navigation Arrows */}
                 {!showVideoInViewer && photoItems.length > 1 && (
                   <>
                     <button
@@ -532,7 +537,6 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
             {/* Right Column: Room Details, Pricing & Facilities */}
             <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between">
               <div>
-                {/* Room Eyebrow */}
                 <div className="flex items-center gap-1.5 text-xs text-[#E0707D] font-bold uppercase tracking-wider mb-1">
                   <Bath className="w-4 h-4" />
                   <span>{activeKos.name}</span>
@@ -560,14 +564,15 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                     </div>
                     <div className="text-right">
                       <span className="text-[11px] font-bold text-[#3D6B49] bg-[#EAF2EC] px-2.5 py-1 rounded-md inline-block">
-                        {activeKos.id === 'kos-abs'
-                          ? 'Free WiFi & Air'
-                          : 'Include WiFi, Air & TV'}
+                        {activeRoom.includedPillText || 'Free WiFi'}
                       </span>
                       <div className="text-[10px] text-[#E0707D] font-bold mt-1">
-                        {activeRoom.deposit === 0
-                          ? 'Tanpa Deposit (Rp 0)'
-                          : `Deposit: ${formatRupiah(activeRoom.deposit)}`}
+                        {activeRoom.depositLabel ||
+                          (activeRoom.deposit === 0
+                            ? 'Tanpa Deposit (Rp 0)'
+                            : activeRoom.deposit
+                            ? `Deposit: ${formatRupiah(activeRoom.deposit)}`
+                            : 'Info Deposit via WA')}
                       </div>
                     </div>
                   </div>
@@ -585,31 +590,17 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
 
                 {/* Key Specs Pills */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#EFE4D6]">
-                    <span className="text-[#755C51] block text-[10px]">
-                      {activeRoom.bathroomSize ? 'Ukuran Kamar:' : 'Tipe / Spesifikasi:'}
-                    </span>
-                    <strong className="text-[#423028] font-bold">{activeRoom.size}</strong>
-                  </div>
-
-                  {activeRoom.bathroomSize ? (
-                    <div className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#EFE4D6]">
-                      <span className="text-[#755C51] block text-[10px]">K. Mandi Dalam:</span>
-                      <strong className="text-[#423028] font-bold">{activeRoom.bathroomSize}</strong>
+                  {specPills.map((pill, pIdx) => (
+                    <div
+                      key={pIdx}
+                      className={`p-2.5 rounded-xl bg-[#FFFDF9] border border-[#EFE4D6] ${
+                        pIdx === 2 ? 'col-span-2 sm:col-span-1' : ''
+                      }`}
+                    >
+                      <span className="text-[#755C51] block text-[10px]">{pill.label}:</span>
+                      <strong className="text-[#423028] font-bold">{pill.value}</strong>
                     </div>
-                  ) : (
-                    <div className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#EFE4D6]">
-                      <span className="text-[#755C51] block text-[10px]">Kamar Mandi:</span>
-                      <strong className="text-[#423028] font-bold">Dalam + Water Heater</strong>
-                    </div>
-                  )}
-
-                  <div className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#EFE4D6] col-span-2 sm:col-span-1">
-                    <span className="text-[#755C51] block text-[10px]">Kasur & TV:</span>
-                    <strong className="text-[#423028] font-bold">
-                      {activeKos.id === 'kos-abs' ? activeRoom.bedType : 'Single Bed + Smart TV'}
-                    </strong>
-                  </div>
+                  ))}
                 </div>
 
                 {/* Facilities Checklist */}
@@ -648,16 +639,15 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <p className="text-[11px] text-[#755C51] text-center mt-2">
-                  {activeKos.id === 'kos-abs'
-                    ? '⚡ Bisa jadwalkan survei lokasi langsung sebelum fix sewa.'
-                    : '⚡ Selama belum pembayaran booking 50%, kamar belum dapat di-keep.'}
+                  {activeKos.bookingSubtitleHint ||
+                    '⚡ Hubungi PIC via WhatsApp untuk info ketersediaan & jadwal survei.'}
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* SHARED FACILITIES & ENVIRONMENT GALLERY (for Kos Campur Mitra #2) */}
+        {/* SHARED FACILITIES GALLERY */}
         {showSharedGallery && (
           <div className="mb-14">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
@@ -790,12 +780,11 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                 <p className="text-xs text-[#755C51]">
                   {activeKos.hasDurationDiscounts
                     ? 'Pilih durasi sewa untuk melihat diskon paket semesteran atau tahunan'
-                    : 'Hitung estimasi sewa bulanan, deposit & booking fee 50% untuk keep kamar'}
+                    : 'Hitung estimasi biaya sewa sesuai durasi tinggalmu di President University'}
                 </p>
               </div>
             </div>
 
-            {/* Duration Selector */}
             <div className="mb-6">
               <label className="block text-xs font-bold text-[#423028] mb-2 uppercase tracking-wider">
                 Pilih Durasi Sewa:
@@ -837,7 +826,6 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
               </div>
             </div>
 
-            {/* Calculation Result */}
             <div className="p-4 sm:p-5 rounded-xl bg-[#FAF3E8] border border-[#EBDAC8]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E8D6C3]">
                 <div>
@@ -857,7 +845,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                     <Sparkles className="w-3.5 h-3.5 text-[#568763]" />
                     <span>Hemat {formatRupiah(calcResult.discount)}!</span>
                   </div>
-                ) : activeRoom.deposit > 0 ? (
+                ) : activeRoom.deposit && activeRoom.deposit > 0 ? (
                   <div className="p-2.5 rounded-xl bg-white border border-[#EBDAC8] text-[11px] text-[#423028] self-start sm:self-auto">
                     <div>
                       Deposit (Refundable): <strong>{formatRupiah(activeRoom.deposit)}</strong>
@@ -871,7 +859,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                 ) : null}
               </div>
 
-              {calcResult.bookingFee > 0 && activeRoom.deposit > 0 && (
+              {calcResult.bookingFee > 0 && activeRoom.deposit && activeRoom.deposit > 0 && (
                 <div className="py-2.5 border-b border-[#E8D6C3] text-[11px] text-[#5E4339] leading-relaxed">
                   <strong>Catatan Deposit & Booking:</strong> Booking fee{' '}
                   <strong>{formatRupiah(calcResult.bookingFee)}</strong> (50% sewa kamar) langsung dihitung sebagai bagian dari deposit {formatRupiah(activeRoom.deposit)} saat check-in (sisa pelunasan deposit saat check-in: <strong>{formatRupiah(Math.max(0, activeRoom.deposit - calcResult.bookingFee))}</strong>). Deposit dikembalikan setelah checkout.
@@ -880,9 +868,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
 
               <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-[11px] text-[#755C51]">
-                  {activeKos.id === 'kos-abs'
-                    ? '✓ Free WiFi & Air Bersih • ✓ Tanpa Uang Deposit • Listrik Token Mandiri'
-                    : '✓ Include Air, Water Heater, Smart TV, WiFi, Mesin Cuci & Free Cuci AC • Listrik Token'}
+                  ✓ {activeKos.calculatorSummaryText || 'Free WiFi'}
                 </div>
                 <button
                   onClick={() => {
@@ -908,9 +894,7 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
               Kelengkapan di {activeKos.name}
             </h3>
             <p className="text-xs sm:text-sm text-[#755C51] mt-1.5">
-              {activeKos.id === 'kos-abs'
-                ? 'Fokus pada kenyamanan kamar pribadi, privasi maksimal, bebas antri fasilitas, dan keamanan 24 jam.'
-                : 'Fasilitas kamar lengkap (Smart TV, Water Heater, AC) plus fasilitas bersama lengkap (Dapur, Kulkas 2 Pintu, Mesin Cuci & Parkir).'}
+              {activeKos.tagline}
             </p>
           </div>
 
@@ -923,10 +907,10 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
                 <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-[#F1E4D6]">
                   <div className="w-9 h-9 rounded-xl bg-[#FAF3E8] text-[#E0707D] flex items-center justify-center font-bold shrink-0">
                     {idx === 0 ? (
-                      activeKos.id === 'kos-abs' ? (
-                        <Bed className="w-4 h-4" />
-                      ) : (
+                      activeKos.id === 'kos-campur-mitra-2' ? (
                         <Tv className="w-4 h-4" />
+                      ) : (
+                        <Bed className="w-4 h-4" />
                       )
                     ) : (
                       <ShieldCheck className="w-4 h-4" />
@@ -954,7 +938,6 @@ export const KosShowcaseSection: React.FC<KosShowcaseProps> = ({
             ))}
           </div>
 
-          {/* Info Banner */}
           {activeKos.importantNote && (
             <div className="mt-6 p-4.5 sm:p-5 rounded-2xl bg-[#FAF3E8] border border-[#EBDAC8] flex items-start gap-3.5 text-xs text-[#5E4339]">
               <div className="w-8 h-8 rounded-xl bg-white border border-[#EBDAC8] flex items-center justify-center text-[#E0707D] shrink-0 font-bold shadow-2xs">

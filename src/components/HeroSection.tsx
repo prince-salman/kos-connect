@@ -20,6 +20,9 @@ interface HeroSectionProps {
 export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectKosAndScroll }) => {
   const allKos = getAllKos();
   const primaryKos = allKos[0];
+  const lowestOverallPrice = Math.min(
+    ...allKos.flatMap((k) => k.roomTypes.map((r) => r.priceMonthly))
+  );
 
   const formatRupiahShort = (num: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -63,7 +66,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectKosAndScroll }
           </h1>
 
           <p className="mt-3.5 sm:mt-4 text-xs sm:text-base text-[#755C51] max-w-xl mx-auto leading-relaxed px-2">
-            Koneksi langsung antara mahasiswa President University dengan pemilik kos terpercaya tanpa calo. Siap huni setelah masa tinggal di asrama selesai.
+            Koneksi langsung antara mahasiswa President University dengan pemilik kos terpercaya tanpa calo. Kini tersedia {allKos.length} pilihan kos terverifikasi siap huni setelah move out dari dormy.
           </p>
 
           {/* Action Buttons */}
@@ -116,21 +119,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectKosAndScroll }
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAF2EC] text-[#3D6B49] font-bold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#568763]" />
-                {allKos.length} Mitra Resmi: Kos ABS & Kos Campur
+                {allKos.length} Mitra Resmi: ABS, Campur, Roro Jonggrang & Bang Jun
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF3E8] text-[#5E4339] font-medium">
                 <Navigation className="w-3.5 h-3.5 text-[#E0707D]" />
-                {primaryKos.distanceToCampus.distanceKm} ke Kampus PU
+                Dekat Kampus PU (±7–15 mnt jalan)
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF3E8] text-[#5E4339] font-medium">
                 <Clock className="w-3.5 h-3.5 text-[#F6B84A]" />
-                {primaryKos.distanceToCampus.motorbike}
+                Putri • Campur • Boleh Berdua
               </span>
             </div>
 
             <div className="text-[11px] sm:text-xs font-semibold text-[#5E4339] flex items-center gap-1">
               <span className="w-2 h-2 rounded-full bg-[#568763] animate-pulse" />
-              <span>Mulai Rp 1.450.000 / bulan</span>
+              <span>Mulai {formatRupiahShort(lowestOverallPrice)} / bulan</span>
             </div>
           </div>
         </div>
@@ -145,7 +148,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectKosAndScroll }
               <div className="text-xs sm:text-sm font-bold text-[#423028]">Filter Sesuai Kebutuhan</div>
             </div>
             <p className="text-[11px] sm:text-xs text-[#755C51] leading-relaxed">
-              Pilih kamar privat bebas deposit atau kos campur berfasilitas Smart TV & Water Heater.
+              Ada kos khusus putri, campur Smart TV, privat tanpa deposit, hingga petak luas boleh berdua.
             </p>
           </div>
 
@@ -181,15 +184,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectKosAndScroll }
               <div className="text-xs sm:text-sm font-bold text-[#423028]">Aman, Tenang & Nyaman</div>
             </div>
             <p className="text-[11px] sm:text-xs text-[#755C51] leading-relaxed">
-              CCTV aktif, akses rapi, dan lingkungan kondusif belajar mahasiswa PU.
+              AC, kamar mandi dalam, WiFi, dan lingkungan strategis sekitar kampus PU.
             </p>
           </div>
         </div>
 
-        {/* Partner Quick Cards */}
+        {/* Partner Quick Cards (2x2 clean grid) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           {allKos.map((kosItem, idx) => {
             const minPrice = Math.min(...kosItem.roomTypes.map((r) => r.priceMonthly));
+            const isRecent = idx >= 2;
             return (
               <div
                 key={kosItem.id}
@@ -198,10 +202,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectKosAndScroll }
                 <div className="flex items-start sm:items-center gap-3">
                   <div
                     className={`w-11 h-11 rounded-xl border border-[#EADAC9] flex items-center justify-center font-extrabold text-sm shrink-0 ${
-                      idx === 0 ? 'bg-[#FAF3E8] text-[#E0707D]' : 'bg-[#FCECEE] text-[#423028]'
+                      idx === 0
+                        ? 'bg-[#FAF3E8] text-[#E0707D]'
+                        : idx === 1
+                        ? 'bg-[#FCECEE] text-[#423028]'
+                        : idx === 2
+                        ? 'bg-[#EAF2EC] text-[#3D6B49]'
+                        : 'bg-[#FEF4E0] text-[#8B5A12]'
                     }`}
                   >
-                    {idx === 0 ? 'ABS' : 'K2'}
+                    {kosItem.shortCode}
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -210,15 +220,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectKosAndScroll }
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           idx === 0
                             ? 'bg-[#EAF2EC] text-[#3D6B49]'
-                            : 'bg-[#FEF4E0] text-[#8B5A12]'
+                            : idx === 1
+                            ? 'bg-[#FEF4E0] text-[#8B5A12]'
+                            : idx === 2
+                            ? 'bg-[#FCECEE] text-[#E0707D]'
+                            : 'bg-[#FAF3E8] text-[#5E4339] border border-[#EBDAC8]'
                         }`}
                       >
-                        {idx === 0 ? 'Tanpa Deposit' : 'Kos Campur • Baru'}
+                        {kosItem.shortBadge}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#755C51] mt-0.5">
                       Mulai <strong className="text-[#423028]">{formatRupiahShort(minPrice)}</strong>/bln •{' '}
-                      {kosItem.roomTypes.length} tipe kamar • {kosItem.area}
+                      {kosItem.area}
                     </p>
                   </div>
                 </div>
@@ -227,7 +241,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectKosAndScroll }
                   onClick={() => onSelectKosAndScroll(kosItem.id)}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#E0707D] hover:bg-[#CF5D6B] text-white text-xs font-bold transition-colors shrink-0"
                 >
-                  {idx === 1 && <Sparkles className="w-3.5 h-3.5" />}
+                  {isRecent && <Sparkles className="w-3.5 h-3.5" />}
                   <span>Lihat Kamar</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
